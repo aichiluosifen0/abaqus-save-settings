@@ -21,7 +21,7 @@ A launcher and file-organizing tool for Abaqus/CAE desktop on Windows. Configure
 
 ## Quick Start
 
-1. Download `AbaqusSave-v1.0.0.zip` from [Releases](../../releases) and extract it completely, or use the three runtime files from this repository directly.
+1. Download `AbaqusSave-v1.0.1.zip` from [Releases](../../releases) and extract it completely, or use the three runtime files from this repository directly.
 2. Double-click `修改保存设置.cmd` to open the settings window.
 3. Choose the launch version, work directory, and save directory, confirm the file extensions and policy, then click Save. A desktop shortcut `Abaqus CAE <version>.lnk` is created or updated.
 4. From then on, launch Abaqus/CAE from that shortcut. Save your model inside CAE as usual; after CAE exits and local jobs finish, matching files are organized into the save directory.
@@ -64,6 +64,24 @@ Run from PowerShell in the extracted folder (adjust example paths to your instal
 - Files that are in use, read-only, under a linked path, or have a same-name `.lck` lock stay in the work directory and are reported in a dialog on exit. Clear the blockage, then launch and exit once more with the same settings to retry.
 - Changing directories does not migrate files from old directories. After a Move, open models/results from the save directory; old recent-file paths may no longer work.
 - Configuration and launcher live in `%LOCALAPPDATA%\AbaqusSave`: `AbaqusSave.json` (current), `AbaqusSave.json.bak` (previous), `AbaqusSave.exe` (generated launcher).
+
+### Re-editing Saved Files
+
+When an archived model needs further changes and a new run, follow this flow:
+
+| Step | What you do | What the script does |
+| --- | --- | --- |
+| Open and edit the model | Launch CAE from the desktop shortcut, open the `.cae` in the save directory (e.g. `D:\abaqus component\model.cae`), edit it, and press Ctrl+S | Saves in place. The script scans only the work directory, so files in the save directory are not organized and the previous `.cae` is not backed up |
+| Resubmit the job | Submit the job in CAE; job files are generated in the work directory by default (e.g. `D:\abaqus day`) | Organizing starts after CAE exits and local jobs finish |
+| Auto-organize on exit | Files matching the configured extensions such as `.inp`, `.mst`, `.sta`, `.odb` | New files go into the save directory; an older same-name file is first moved to `历史版本` (version history) before the new one is placed |
+| | Files not in the extension list such as `.msg`, `.dat`, `.log` | Stay in the work directory and are not archived |
+
+Notes:
+
+- A `.cae` edited and saved directly in the save directory is updated in place; the previous model is not backed up automatically. Copy it manually before editing if you need the old version.
+- If you edit the model but do not resubmit the job, the old `.odb` in the save directory remains the result of the previous run and does not change with the `.cae`.
+- Resubmitting under the same job name moves each older result into version history in turn. Version history is never cleaned automatically — maintain it manually.
+- If the new file is byte-identical (same SHA-256) to the existing same-name file, only one copy is kept in the save directory and no history entry is created.
 
 ## Limitations and Scope
 
