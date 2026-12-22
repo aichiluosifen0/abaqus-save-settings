@@ -1,0 +1,9 @@
+# Local packaging output
+dist/
+*.zip
+
+# Local runtime artifacts
+AbaqusSave.json
+AbaqusSave.json.bak
+*.lck
+*.tmp
